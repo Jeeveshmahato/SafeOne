@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SafeOne User Flows</title>
-<meta name="description" content="Step-by-step flows for every SafeOne feature: SOS, Journey, timers, fake call and more.">
+<meta name="description" content="What every SafeOne feature does, in plain words: SOS, Journey, safety timer, fake call and more, with the text your contacts receive.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
 <style>
-/* Layout: a tool-like guide. Sticky group filter on top, one card per feature,
-   each card = plain one-liner, a step flow tagged by who acts, a line to say aloud. */
+/* Layout: guide for non-technical readers. Pick a situation or search, then read a
+   short card: what it is, when to use it, the steps, and the exact text a contact gets. */
 :root {
   --bg: #f6f4fb;
   --surface: #ffffff;
@@ -17,507 +17,697 @@
   --line: #e2ddf0;
   --accent: #5b21b6;
   --accent-soft: #ece4fb;
+  --on-accent: #ffffff;
   --sos: #c9281c;
   --sos-soft: #fde8e6;
   --app: #0f6e66;
   --app-soft: #dff3f0;
   --contact: #8a5a00;
   --contact-soft: #fbefd2;
-  --you: #5b21b6;
-  --you-soft: #ece4fb;
+  --bubble: #eceaf3;
   --font-display: "Sora", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #130f22; --surface: #1c1730; --ink: #f1edff; --muted: #b0aacb; --line: #342d52;
-    --accent: #b99cf5; --accent-soft: #2e2551; --sos: #ff8a80; --sos-soft: #3d1c22;
-    --app: #6fd4c8; --app-soft: #17332f; --contact: #f2c46d; --contact-soft: #38300f;
-    --you: #b99cf5; --you-soft: #2e2551; color-scheme: dark;
+    --accent: #b99cf5; --accent-soft: #2e2551; --on-accent: #1c1633; --sos: #ff8a80; --sos-soft: #3d1c22;
+    --app: #6fd4c8; --app-soft: #17332f; --contact: #f2c46d; --contact-soft: #38300f; --bubble: #2a2442;
+    color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #130f22; --surface: #1c1730; --ink: #f1edff; --muted: #b0aacb; --line: #342d52;
-  --accent: #b99cf5; --accent-soft: #2e2551; --sos: #ff8a80; --sos-soft: #3d1c22;
-  --app: #6fd4c8; --app-soft: #17332f; --contact: #f2c46d; --contact-soft: #38300f;
-  --you: #b99cf5; --you-soft: #2e2551; color-scheme: dark;
+  --accent: #b99cf5; --accent-soft: #2e2551; --on-accent: #1c1633; --sos: #ff8a80; --sos-soft: #3d1c22;
+  --app: #6fd4c8; --app-soft: #17332f; --contact: #f2c46d; --contact-soft: #38300f; --bubble: #2a2442;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 body {
-  background: var(--bg); color: var(--ink); font-family: var(--font-body);
-  font-size: 15px; line-height: 1.55;
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.6;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 8px 48px;
+  padding-block: 8px 56px;
 }
-.wrap { max-width: 920px; margin: 0 auto; }
+.wrap { max-width: 940px; margin: 0 auto; min-width: 0; }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
-header { padding: 28px 0 8px; }
+a { color: var(--accent); }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header { padding: 28px 0 4px; }
 .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin-top: 6px; }
-.lede { color: var(--muted); max-width: 62ch; margin: 12px 0 0; font-size: 16px; }
+h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.1; margin-top: 6px; }
+.lede { color: var(--muted); max-width: 60ch; margin: 12px 0 0; font-size: 17px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; cursor: pointer; font-size: 15px; }
+.btn.ghost { background: transparent; color: var(--accent); }
 
-.pitch { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
-.pitch h2 { font-size: 17px; }
-.pitch p { margin: 0; max-width: 68ch; }
-.rule-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.rule { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.how { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.how h2 { font-size: 18px; }
+.how p { margin: 0; max-width: 66ch; }
+.pillars { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
+.pillar { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; }
+.pillar b { display: block; margin-bottom: 2px; }
 
-.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 18px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: 13.5px; color: var(--muted); align-items: center; }
 .tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; }
-.tag.you { background: var(--you-soft); color: var(--you); }
+.tag.you { background: var(--accent-soft); color: var(--accent); }
 .tag.app { background: var(--app-soft); color: var(--app); }
 .tag.contact { background: var(--contact-soft); color: var(--contact); }
 .tag.sos { background: var(--sos-soft); color: var(--sos); }
 
-nav.filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 12px 0; margin-top: 14px; display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--line); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.chip { font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
-.chip:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.situations { margin-top: 30px; }
+.situations h2 { font-size: 22px; }
+.situations > p { margin: 4px 0 14px; color: var(--muted); }
+.sit-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+.sit { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.sit strong { font-family: var(--font-display); font-size: 15.5px; line-height: 1.3; }
+.sit .go { display: flex; flex-wrap: wrap; gap: 6px; }
+.sit .go a { font-size: 13.5px; font-weight: 600; text-decoration: none; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; }
+.sit .go a:hover { text-decoration: underline; }
 
-.group-title { margin: 34px 0 4px; font-size: 22px; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 12px 0 10px; margin-top: 26px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.search { width: 100%; padding: 11px 14px 11px 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a84a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center / 20px; color: var(--ink); font: inherit; font-size: 16px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.chip { white-space: nowrap; font-size: 13.5px; font-weight: 500; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.count { font-size: 13px; color: var(--muted); }
+
+.group-title { margin: 36px 0 4px; font-size: 23px; }
 .group-sub { margin: 0 0 14px; color: var(--muted); }
-.grid { display: grid; gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
-.card h3 { font-size: 18px; }
-.card .what { margin: 4px 0 0; color: var(--muted); max-width: 66ch; }
-.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.flow li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; position: relative; padding-bottom: 14px; min-width: 0; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; align-content: start; }
+.card.hit { animation: hit 1.6s ease-out; }
+@keyframes hit { 0% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.card-head { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
+.card-head > div { min-width: 0; }
+.ico { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.ico.sos { background: var(--sos-soft); color: var(--sos); }
+.ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.card h3 { font-size: 19px; line-height: 1.25; }
+.what { margin: 4px 0 0; font-size: 16px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.badge { font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.badge.ok { background: var(--app-soft); border-color: transparent; color: var(--app); }
+.badge.warn { background: var(--contact-soft); border-color: transparent; color: var(--contact); }
+.when { background: var(--bg); border-radius: 10px; padding: 9px 13px; font-size: 14.5px; }
+.when b { font-weight: 600; }
+.label { font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+.flow { list-style: none; margin: 0; padding: 0; }
+.flow li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; position: relative; padding-bottom: 14px; min-width: 0; }
 .flow li:last-child { padding-bottom: 0; }
-.flow li::before { content: ""; position: absolute; left: 12px; top: 26px; bottom: 0; width: 2px; background: var(--line); }
+.flow li::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
 .flow li:last-child::before { display: none; }
-.n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--you-soft); color: var(--you); }
+.n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--accent-soft); color: var(--accent); }
 .flow li.app .n { background: var(--app-soft); color: var(--app); }
 .flow li.contact .n { background: var(--contact-soft); color: var(--contact); }
 .flow li.sos .n { background: var(--sos-soft); color: var(--sos); }
 .step { min-width: 0; }
 .step p { margin: 3px 0 0; overflow-wrap: anywhere; }
-.say { background: var(--accent-soft); border-radius: 10px; padding: 11px 14px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
-.say q { quotes: none; font-style: normal; color: var(--ink); }
-.say-label { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
-.copy { font: inherit; font-size: 12px; font-weight: 600; flex: none; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 7px; padding: 4px 10px; cursor: pointer; }
-.know { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
-.know b { color: var(--ink); font-weight: 600; }
 
-.demo { margin-top: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-.demo h2 { font-size: 20px; }
-.demo ol { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
-footer { margin-top: 28px; color: var(--muted); font-size: 13px; max-width: 70ch; }
+.sms { display: grid; gap: 6px; }
+.bubble { background: var(--bubble); border-radius: 16px 16px 16px 4px; padding: 10px 14px; max-width: 520px; font-size: 14.5px; overflow-wrap: anywhere; }
+.bubble small { display: block; color: var(--muted); margin-top: 6px; font-size: 12px; }
+.bubble-cap { font-size: 12px; color: var(--muted); margin: 2px 0 0 4px; }
+
+.say { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.say q { quotes: none; font-style: normal; }
+.say-label { display: block; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+.mini { flex: none; font-size: 12.5px; font-weight: 600; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 8px; padding: 5px 11px; cursor: pointer; }
+.know { font-size: 14px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 11px; display: flex; gap: 12px; justify-content: space-between; align-items: flex-end; }
+.know b { color: var(--ink); font-weight: 600; }
+.empty { padding: 28px 0; color: var(--muted); }
+
+.demo { margin-top: 44px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.demo h2 { font-size: 21px; }
+.demo ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 8px; max-width: 70ch; }
+footer { margin-top: 28px; color: var(--muted); font-size: 14px; max-width: 70ch; }
 [hidden] { display: none !important; }
-@media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } .card.wide { grid-column: 1 / -1; } }
-@media (prefers-reduced-motion: no-preference) { .chip { transition: background .15s, color .15s; } }
+@media (min-width: 780px) { .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .card.wide { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .know { flex-direction: column; align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card.hit { animation: none; outline: 3px solid var(--accent); } }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="eyebrow">SafeOne for Android · version 1.6.2</div>
-  <h1>How every SafeOne feature works</h1>
-  <p class="lede">A walk-through for explaining the app to friends. Each feature shows what you do, what SafeOne does by itself and what your contact receives, followed by a line you can say out loud.</p>
+  <h1>What every SafeOne feature does</h1>
+  <p class="lede">SafeOne is a safety app for India. If something feels wrong, it texts your location to the people you trust. This page explains each feature in plain words, so you can show a friend how it works.</p>
+  <div class="actions">
+    <button class="btn" type="button" id="share">Share this page</button>
+    <a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.safeone.app">Get SafeOne on Google Play</a>
+  </div>
 
-  <section class="pitch" aria-label="The app in one minute">
-    <h2>The app in 30 seconds</h2>
-    <p>SafeOne is a personal-safety app made for India. Press SOS and every emergency contact you saved gets a text with your location. The text is sent straight from your phone's SIM, so it needs mobile signal but no internet and no server. Around that button are tools for the moments before and after: hands-free triggers, timers that raise the alarm if you don't check in, a fake call, a siren, recording and helplines.</p>
-    <div class="rule-row" aria-label="Things that are always true">
-      <span class="rule">The SOS text always goes first</span>
-      <span class="rule">Works without internet</span>
-      <span class="rule">Calls only if you switched them on</span>
-      <span class="rule">The SOS is free to use</span>
-      <span class="rule">Records are encrypted on your phone</span>
+  <section class="how" aria-label="The idea in one minute">
+    <h2>The whole idea, in 3 lines</h2>
+    <div class="pillars">
+      <div class="pillar"><b>1. You pick your people</b>Add the contacts who should be told when you need help.</div>
+      <div class="pillar"><b>2. One tap, or a timer</b>Press SOS, or set a timer that raises the alarm if you don't say "I'm safe".</div>
+      <div class="pillar"><b>3. They get a text</b>Your contacts receive your location by normal SMS. No internet needed, only mobile signal.</div>
     </div>
   </section>
 
   <div class="legend" aria-label="How to read the steps">
-    <span><span class="tag you">You</span> something you tap or set</span>
-    <span><span class="tag app">SafeOne</span> happens by itself</span>
-    <span><span class="tag contact">Contact</span> what your person receives</span>
+    <span><span class="tag you">You</span> you tap or set something</span>
+    <span><span class="tag app">SafeOne</span> it happens by itself</span>
+    <span><span class="tag contact">Contact</span> what your person gets</span>
     <span><span class="tag sos">Alert</span> the emergency moment</span>
   </div>
 </header>
 
-<nav class="filters" id="filters" aria-label="Filter by group"></nav>
+<section class="situations" aria-labelledby="sit-h">
+  <h2 id="sit-h">What is happening? Start here.</h2>
+  <p>Tap a feature name to jump to how it works.</p>
+  <div class="sit-grid" id="situations"></div>
+</section>
+
+<div class="bar" id="bar">
+  <input class="search" id="q" type="search" placeholder="Search features, e.g. timer, call, photos" aria-label="Search features" autocomplete="off">
+  <div class="chips" id="chips"></div>
+  <div class="count" id="count" aria-live="polite"></div>
+</div>
+
 <main id="main"></main>
 
 <section class="demo" id="demo">
-  <h2>A 5-minute demo for friends</h2>
+  <h2>A 5-minute demo for a friend</h2>
   <ol>
-    <li>Open Contacts, add a friend's number, and show that changing contacts asks for a separate PIN.</li>
-    <li>Press Fake call, set it for 10 seconds, and let it ring while you keep talking.</li>
-    <li>Start a Journey to a nearby place with a 2-minute timer. Show the text your friend gets, then tap "I arrived".</li>
-    <li>Open Settings and show the three switches under SOS: Photos with SOS, Call after SOS, and Call if a timer runs out.</li>
-    <li>Open the Medical ID QR card and let a friend scan it with their normal camera.</li>
+    <li>Open <b>Contacts</b>, add your friend's number, and show that changing contacts needs a separate PIN.</li>
+    <li>Open <b>Fake call</b>, set it for 10 seconds, and let it ring while you keep talking.</li>
+    <li>Start a <b>Journey</b> to a nearby place with a 2-minute timer. Show the text your friend gets, then tap "I arrived".</li>
+    <li>Open <b>Settings</b> and show the switches for photos and calls, which you control.</li>
+    <li>Open the <b>Medical ID QR card</b> and let your friend scan it with their normal camera.</li>
   </ol>
 </section>
 
 <footer>
-  <a href="https://play.google.com/store/apps/details?id=com.safeone.app" style="color:var(--accent);font-weight:600">Get SafeOne on Google Play</a><br><br>
-  Written from the SafeOne code, not from memory. Texts reach contacts only when the phone has mobile signal. SafeOne is not an emergency service; in danger, call 112.
+  Texts reach contacts only when the phone has mobile signal. SafeOne is not an emergency service. In danger, call 112.
 </footer>
 </div>
 
 <script>
 /* who: y = you, a = SafeOne, c = contact, s = alert moment */
+var LINK = "https://maps.google.com/?q=12.9716,77.5946";
+var PLAY = "Get SafeOne free: https://play.google.com/store/apps/details?id=com.safeone.app";
+var AUTO = "(Sent automatically by SafeOne)";
+
+var ICONS = {
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 015 5"/>',
+  hand: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3M3 8v8M21 8v8"/>',
+  pin: '<path d="M12 21s-6-5.2-6-10a6 6 0 0112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+  repeat: '<path d="M4 12a8 8 0 0113.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 01-13.7 5.6L4 15"/><path d="M4 20v-5h5"/>',
+  volume: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>',
+  flash: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  siren: '<path d="M5 20v-6a7 7 0 0114 0v6z"/><path d="M3 20h18M12 3v2M4.5 6.5L6 8M19.5 6.5L18 8"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+  book: '<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>',
+  list: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  route: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H14a3 3 0 000-6h-4a3 3 0 010-6h5.8"/>',
+  calendar: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+  heart: '<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>',
+  qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 19v1M19 14v1"/>',
+  signal: '<path d="M5 20V15M10 20V11M15 20V7"/><path d="M3 4l18 16"/>',
+  power: '<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1011.4 0"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  cloud: '<path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'
+};
+
 var GROUPS = [
   { id: "start", name: "Get started", sub: "Do these once, so nothing slows you down later." },
   { id: "help", name: "In an emergency", sub: "What to reach for when something is wrong right now." },
-  { id: "track", name: "On the move", sub: "Timers and sharing for a trip, a commute or a late shift." },
-  { id: "info", name: "People and records", sub: "Who gets alerted, and what is kept." },
+  { id: "track", name: "On the move", sub: "For a walk home, a trip, a commute or a late shift." },
+  { id: "info", name: "People and records", sub: "Who gets alerted, and what SafeOne keeps." },
   { id: "extra", name: "Behind the scenes", sub: "Things that quietly make the rest work." }
 ];
 
+var SITUATIONS = [
+  { t: "Someone is threatening or following me", go: ["sos", "silent-sos", "siren"] },
+  { t: "I can't reach my screen", go: ["hands-free", "sos"] },
+  { t: "I'm walking home alone", go: ["safety-timer", "fake-call", "share-location"] },
+  { t: "I'm on a long trip", go: ["journey", "follow-me"] },
+  { t: "I commute or work late shifts", go: ["routines"] },
+  { t: "I want to leave an awkward situation", go: ["fake-call"] },
+  { t: "I want to record what is happening", go: ["record"] },
+  { t: "Someone is hurt or sick", go: ["medical-id", "helplines", "nearby"] }
+];
+
 var FEATURES = [
- { g: "start", t: "Setting up the app",
-   what: "A few minutes of setup, mostly permissions, so the SOS works on the day without asking you anything.",
+ { id: "setup", g: "start", icon: "gear", t: "Setting up the app",
+   what: "A few minutes of setup so the SOS works on the day without asking you anything.",
+   when: "<b>Use it:</b> once, right after you install SafeOne.",
+   badges: [["Set up once", ""]],
    steps: [
-    ["y", "Open SafeOne, tick the Terms and Privacy box and create a 6-digit PIN."],
+    ["y", "Open SafeOne. Tick the Terms and Privacy box and create a 6-digit PIN."],
     ["y", "Add at least one emergency contact."],
-    ["a", "The home screen shows a card called \"Get SOS ready\" listing what to allow: sending texts, location, calls, camera."],
-    ["y", "Tap Allow on each row. This is the only time it asks; during an SOS it never stops to ask."],
-    ["y", "Optional: open Settings, \"Check my phone\", to run a real test of texts and photos."]
+    ["a", "The home screen shows a card called \"Get SOS ready\". It lists what to allow: sending texts, location, calls and the camera."],
+    ["y", "Tap Allow on each row. This is the only time it asks. During an emergency it never stops to ask."],
+    ["y", "Optional: open Settings, then \"Check my phone\", to test that texts and photos really work."]
    ],
    say: "Set it up once. After that, one tap sends your location to everyone you trust.",
-   know: "Install it from Google Play. An app copied from WhatsApp or Files is treated by Android as restricted and cannot send the texts by itself." },
+   know: "<b>Install it from Google Play.</b> An app copied through WhatsApp or Files is restricted by Android and cannot send the texts by itself." },
 
- { g: "start", t: "Emergency contacts",
-   what: "The people who get your alerts. Changing them is protected by its own PIN, so nobody can quietly swap them out.",
+ { id: "contacts", g: "start", icon: "users", t: "Emergency contacts",
+   what: "The people who get your alerts. Changing them needs a second PIN, so nobody can quietly swap them out.",
+   when: "<b>Use it:</b> when you first set up, and whenever someone changes.",
+   badges: [["Set up once", ""], ["Extra PIN", "ok"]],
    steps: [
     ["y", "Open Contacts and tap add. Pick someone from your phone or type a number."],
     ["a", "The first time, SafeOne asks you to create a separate Contacts PIN. Its keypad shuffles its keys on every try."],
-    ["y", "Optional: mark one contact with a star as the priority contact."],
-    ["a", "That starred person is the one called if you choose a call (otherwise the first contact is called)."],
-    ["y", "The Quick tab lists the same people with Call and SMS buttons for everyday use."]
+    ["y", "Optional: put a star on one contact to make them your priority contact."],
+    ["a", "That starred person is the one SafeOne calls if you choose a call (otherwise the first contact)."],
+    ["y", "The Quick tab shows the same people with Call and SMS buttons for everyday use."]
    ],
-   say: "Your contacts sit behind a second PIN, so someone holding your phone can't remove the people who would help.",
-   know: "<b>Calls are never automatic by default.</b> They happen only after a timer runs out, or after an SOS if you turned that on." },
+   say: "Your contacts sit behind a second PIN, so someone holding your phone cannot remove the people who would help.",
+   know: "<b>SafeOne never calls on its own by default.</b> A call happens only after a timer runs out, or after an SOS if you turned that on." },
 
- { g: "help", t: "SOS button", wide: true,
-   what: "The main feature. One tap texts your location to every contact. What follows the text is your choice, made once in Settings.",
+ { id: "sos", g: "help", icon: "shield", ico: "sos", wide: true, t: "SOS button",
+   what: "The main feature. One tap texts your location to every contact. What happens after the text is your choice.",
+   when: "<b>Use it:</b> when you feel unsafe and can use the screen.",
+   badges: [["Works without internet", "ok"], ["Needs mobile signal", ""]],
    steps: [
-    ["y", "Tap the big red SOS button. Optional: if you set an SOS countdown, you have a few seconds to cancel an accidental press."],
-    ["a", "SafeOne gets your location and builds a text: your message, a map link to where you are and the SafeOne link."],
-    ["s", "The text is sent straight from your SIM to every contact, one by one. If it fails it is tried again, on your other SIM too."],
+    ["y", "Tap the big red SOS button. Optional: if you set an SOS countdown, you get a few seconds to cancel an accidental press."],
+    ["a", "SafeOne finds your location and writes the text."],
+    ["s", "The text is sent straight from your SIM to every contact. If it fails, it is tried again, on your second SIM too."],
     ["c", "Each contact gets the text with a map link they can tap."],
-    ["a", "Only if you switched them on in Settings: photos from both cameras are taken and sent as a link, then your priority contact is called on speaker. The texts always go before either."],
+    ["a", "Only if you switched them on in Settings: SafeOne takes photos from both cameras and sends a link, then calls your priority contact on speaker. The texts always go first."],
     ["a", "Your location keeps being sent every couple of minutes until you tap \"I'm safe\"."]
    ],
+   sms: [{ cap: "A contact receives:", text: "I need help right now. This is where I am: " + LINK, small: PLAY }],
    say: "Press once and everyone you chose knows where you are. No internet needed, it goes by normal text message.",
-   know: "<b>Under the button</b> a line reads \"SOS sends: location · photos · call\", showing exactly what your choices will do. Photos and call are off until you turn them on." },
+   know: "<b>Under the button</b> a line reads \"SOS sends: location · photos · call\", so you always see what your choices will do. Photos and call stay off until you turn them on." },
 
- { g: "help", t: "Silent SOS",
-   what: "The same alert with no sign that it happened. For when someone is watching you.",
+ { id: "silent-sos", g: "help", icon: "lock", ico: "sos", t: "Silent SOS",
+   what: "The same alert, with no sign that it was sent. For when someone is watching you.",
+   when: "<b>Use it:</b> when making noise or looking at your screen is dangerous.",
+   badges: [["Works without internet", "ok"], ["No sound or vibration", ""]],
    steps: [
-    ["y", "Press and hold the SOS button instead of tapping it."],
+    ["y", "Press and hold the SOS button, instead of tapping it."],
     ["a", "The phone does not vibrate or make a sound. It sends the text with your location."],
     ["c", "Contacts get the same text as a normal SOS."],
     ["a", "No camera, no call and no visible screen. Nothing shows that anything was sent."]
    ],
-   say: "Hold the button instead of tapping and it alerts everyone without a single sound.",
-   know: "<b>A silent SOS never photographs or calls</b>, because both would give you away." },
+   say: "Hold the button instead of tapping it, and it alerts everyone without a single sound.",
+   know: "<b>A silent SOS never takes photos or makes a call</b>, because both would give you away." },
 
- { g: "help", t: "Hands-free SOS",
-   what: "Trigger the SOS without opening the app, even with the screen locked and the phone in a pocket.",
+ { id: "hands-free", g: "help", icon: "hand", t: "Hands-free SOS",
+   what: "Send the SOS without opening the app. It works with the screen locked and the phone in your pocket.",
+   when: "<b>Use it:</b> when you cannot reach or look at the screen.",
+   badges: [["Works without internet", "ok"], ["Turn on in Settings", ""]],
    steps: [
-    ["y", "Turn on one or more triggers in Settings: shake the phone hard, press a volume key 3 times quickly, or press the power button 3 times."],
-    ["a", "A small always-on notification, \"Safety mode\", keeps the trigger working in the background."],
+    ["y", "In Settings, turn on one or more triggers: shake the phone hard, press a volume key 3 times, or press the power button 3 times."],
+    ["a", "A small \"Safety mode\" notification stays on, so the trigger keeps working in the background."],
     ["y", "Do the gesture when you need help."],
-    ["s", "SafeOne sends the same SOS text with your location, with no need to unlock or open anything."]
+    ["s", "SafeOne sends the SOS text with your location, with no need to unlock the phone."]
    ],
-   say: "If you can't reach the screen, three presses of the volume button still call for help.",
-   know: "A bump or a drop does not trigger it: the shake has to be several hard shakes in a row." },
+   say: "If you cannot reach the screen, three presses of the volume button still call for help.",
+   know: "A bump or a drop does not trigger it. A shake has to be several hard shakes in a row." },
 
- { g: "help", t: "Live location after an SOS",
-   what: "One text is not enough when you are moving, so the location keeps arriving until you say you are safe.",
+ { id: "live", g: "help", icon: "repeat", t: "Live location after an SOS",
+   what: "One text is not enough when you are moving. The location keeps arriving until you say you are safe.",
+   when: "<b>Use it:</b> it starts by itself after an SOS. You can turn it off in Settings.",
+   badges: [["Works without internet", "ok"], ["Stops when you tap I'm safe", ""]],
    steps: [
-    ["s", "After an SOS goes out, SafeOne starts a live-sharing session (this can be turned off in Settings)."],
-    ["a", "Every couple of minutes it texts your new location, worded to stay inside one SMS."],
+    ["s", "After an SOS goes out, SafeOne starts sharing your live location."],
+    ["a", "Every couple of minutes it texts your new location."],
     ["c", "Contacts see \"I still need help\" with the latest map link."],
     ["y", "Tap \"I'm safe\" on the home screen."],
-    ["c", "Contacts get a text saying you are safe, and the updates stop."]
+    ["c", "Contacts get a text that you are safe, and the updates stop."]
    ],
-   say: "It keeps telling your people where you are until you tell them you're okay.",
-   know: "Android allows about 30 texts per 30 minutes. SafeOne keeps 10 of them for alerts, so repeating updates can never block an SOS." },
+   sms: [{ cap: "Every few minutes:", text: "I still need help. Here: " + LINK, small: PLAY },
+         { cap: "When you tap I'm safe:", text: "I'm safe now, no need to worry." }],
+   say: "It keeps telling your people where you are, until you tell them you are okay.",
+   know: "<b>Android allows about 30 texts in 30 minutes.</b> SafeOne keeps 10 of them just for alerts, so repeating updates can never block an SOS." },
 
- { g: "help", t: "Siren, flashlight and SOS blink",
-   what: "Make noise and light to attract attention. All three are one tap away on the home screen.",
+ { id: "siren", g: "help", icon: "volume", t: "Siren, flashlight and SOS blink",
+   what: "Make noise and light to get attention. All three are one tap away on the home screen.",
+   when: "<b>Use it:</b> when you want people nearby to notice you.",
+   badges: [["Works without internet", "ok"], ["No setup", ""]],
    steps: [
     ["y", "Tap Siren for a loud alarm, Flashlight for a steady torch, or SOS blink for the flashing SOS pattern."],
-    ["a", "It starts at once and keeps going until you tap the same tile again (the label changes to Stop)."]
+    ["a", "It starts at once and keeps going."],
+    ["y", "Tap the same tile again to stop it. The label changes to Stop."]
    ],
-   say: "A loud siren and flashing light, one tap each, no menus.",
-   know: "Police SOS (see below) combines the siren and the light in one button." },
+   say: "A loud siren and a flashing light, one tap each, no menus.",
+   know: "<b>Police SOS</b> (next card) joins the siren and the light into one button." },
 
- { g: "help", t: "Police SOS",
+ { id: "police", g: "help", icon: "siren", ico: "sos", t: "Police SOS",
    what: "One screen that makes the phone loud and bright while you call the police.",
+   when: "<b>Use it:</b> when you need to be seen and heard, and want 112 ready.",
+   badges: [["Works without internet", "ok"]],
    steps: [
     ["y", "Open Helplines, then the Police tab."],
     ["y", "Tap the large button to start Police SOS."],
     ["a", "The siren and the flashing light start together."],
-    ["y", "Tap Call 112 (Police / Emergency) or tap Stop SOS to end it."]
+    ["y", "Tap \"Call 112 (Police / Emergency)\", or tap \"Stop SOS\" to end it."]
    ],
-   say: "It turns your phone into a siren and strobe while you call 112.",
-   know: "SafeOne is not an emergency service itself. 112 is the number for that." },
+   say: "It turns your phone into a siren and a strobe while you call 112.",
+   know: "SafeOne is not an emergency service. 112 is the number for that." },
 
- { g: "help", t: "Record evidence discreetly",
-   what: "Record audio, video or photos without lighting up the screen. Saved files are encrypted on the phone.",
+ { id: "record", g: "help", icon: "mic", t: "Record evidence discreetly",
+   what: "Record audio, video or photos without lighting up the screen. Files are saved encrypted on your phone.",
+   when: "<b>Use it:</b> when you want proof of what is happening.",
+   badges: [["Works without internet", "ok"], ["Encrypted", "ok"]],
    steps: [
-    ["y", "Tap Record on the home screen and choose audio, video or photos."],
-    ["a", "SafeOne asks for the permissions it needs now, then opens a black, dimmed screen with no sound and no vibration."],
+    ["y", "Tap Record on the home screen, then choose audio, video or photos."],
+    ["a", "SafeOne asks for the permissions it needs, then shows a black, dimmed screen. There is no sound and no vibration."],
     ["a", "It records in the background."],
     ["y", "Tap the screen three times to stop. The file is saved."],
-    ["y", "Later, open Records, then Evidence, to play or review what was saved."]
+    ["y", "Later, open Records, then Evidence, to review what was saved."]
    ],
    say: "It records quietly on a black screen, and the files are encrypted so only you can open them.",
-   know: "It is discreet, not secret: Android's own microphone or camera indicator and the service notification always stay visible." },
+   know: "<b>Discreet, not secret.</b> Android's own microphone or camera light and the service notification always stay visible." },
 
- { g: "help", t: "Fake call",
-   what: "Get out of an uncomfortable situation with a believable incoming call that you control.",
+ { id: "fake-call", g: "help", icon: "call", t: "Fake call",
+   what: "Leave an uncomfortable situation with a believable incoming call that you control.",
+   when: "<b>Use it:</b> on a bad date, an unwanted conversation, or a lonely street.",
+   badges: [["Works without internet", "ok"], ["No real call is made", ""]],
    steps: [
-    ["y", "Open Fake call. Pick a caller (for example Mom, Boss or Friend) and choose when it rings: now, or after a delay you set."],
-    ["a", "Optional: a one-time checklist helps the call ring even when the app is closed or the phone is locked."],
+    ["y", "Open Fake call. Pick a caller (for example Mom, Boss or Friend) and choose when it rings: now, or after a delay."],
+    ["a", "Optional: a one-time checklist helps it ring even when the app is closed or the phone is locked."],
     ["a", "The phone rings like a normal incoming call, with the ringtone you picked."],
-    ["y", "Accept it. An ongoing-call screen with a running timer appears."],
+    ["y", "Accept it. A call screen with a running timer appears."],
     ["y", "Hang up whenever you want."]
    ],
    say: "Schedule a call from \"Mom\" to ring in a minute, and you have a natural reason to leave.",
-   know: "It is only a pretend call. No real call is made and nobody is contacted." },
+   know: "It is only pretend. Nobody is called and nobody is told." },
 
- { g: "help", t: "Helplines and India help",
+ { id: "helplines", g: "help", icon: "list", t: "Helplines and India help",
    what: "Emergency numbers and complaint portals, ready before you need them.",
+   when: "<b>Use it:</b> when you need the right number fast.",
+   badges: [["Works without internet", "ok"]],
    steps: [
-    ["y", "Open Helplines. The Helplines tab shows numbers for the country your phone is in."],
+    ["y", "Open Helplines. The first tab shows numbers for the country your phone is in."],
     ["y", "The India tab has national and local helplines. The Police tab has Police SOS."],
-    ["y", "Tap any number to call it. The Report and portals tile opens places to file a complaint online."]
+    ["y", "Tap any number to call it. The \"Report and portals\" tile opens places to file a complaint online."]
    ],
-   say: "Every important number is in one place, and you can call it with one tap.",
-   know: "Calling a number is your choice, every time. SafeOne never dials these for you." },
+   say: "Every important number is in one place, one tap from calling.",
+   know: "Calling is your choice every time. SafeOne never dials these for you." },
 
- { g: "help", t: "Nearby help",
+ { id: "nearby", g: "help", icon: "map", t: "Nearby help",
    what: "Find the closest hospital, police station, pharmacy and similar places.",
+   when: "<b>Use it:</b> when you need help close by.",
+   badges: [["Needs internet", "warn"]],
    steps: [
     ["y", "Open Nearby help and pick a kind of place."],
-    ["a", "SafeOne opens Google Maps with a search around your current location."],
+    ["a", "SafeOne opens Google Maps with a search around where you are."],
     ["y", "Choose a result and start directions."]
    ],
    say: "One tap shows the nearest hospital or police station on the map.",
-   know: "<b>Needs internet</b> (it opens Google Maps). It does not claim a place is open or safe." },
+   know: "<b>It needs internet</b>, because it opens Google Maps. It never claims a place is open or safe." },
 
- { g: "track", t: "Share my location",
-   what: "Send your current spot to anyone, right now, with no timer.",
+ { id: "share-location", g: "track", icon: "share", t: "Share my location",
+   what: "Send your current spot to anyone, right now. No timer and no alert.",
+   when: "<b>Use it:</b> to tell a friend where you are, or where to meet.",
+   badges: [["Your choice, every time", ""]],
    steps: [
     ["y", "Tap Share location on the home screen."],
-    ["a", "SafeOne gets a fresh location and opens your phone's share sheet."],
+    ["a", "SafeOne finds a fresh location and opens your phone's share sheet."],
     ["y", "Pick WhatsApp, Messages or anyone you like."],
     ["c", "They get a map link."]
    ],
+   sms: [{ cap: "They receive a map link, like:", text: LINK }],
    say: "One tap shares exactly where you are, in any app.",
-   know: "Unlike an SOS, this is a manual share. Nothing repeats and nothing goes to your contacts by itself." },
+   know: "This is a manual share. Nothing repeats, and nothing goes to your contacts by itself." },
 
- { g: "track", t: "Follow Me",
+ { id: "follow-me", g: "track", icon: "pin", t: "Follow Me",
    what: "Your contacts follow your trip on their phones. It runs until you stop it, with no deadline.",
+   when: "<b>Use it:</b> for a cab ride, a walk or a trip when you want someone to watch over you.",
+   badges: [["Works without internet", "ok"], ["Needs mobile signal", ""]],
    steps: [
-    ["y", "Open Live tracking, then Follow Me. Choose how often to send your location (for example every 10 minutes)."],
+    ["y", "Open Live tracking, then Follow Me. Choose how often to send your location, for example every 10 minutes."],
     ["y", "Tap start."],
-    ["c", "Contacts get a first text straight away: \"I'm sharing my location with you while I'm out\"."],
+    ["c", "Contacts get a first text straight away."],
     ["a", "SafeOne keeps texting your location at your interval, even with the app closed or the screen off."],
-    ["y", "Tap Stop sharing when you are done."]
+    ["y", "Tap \"Stop sharing\" when you are done."]
    ],
+   sms: [{ cap: "First text:", text: "I'm sharing my location with you while I'm out. I'm here now: " + LINK, small: PLAY },
+         { cap: "Then each update:", text: "Here's where I am now: " + LINK, small: PLAY }],
    say: "Like sharing a live trip with family, but through plain text messages, so it works on any phone.",
-   know: "It needs mobile signal. Each update is a normal text, so it is worded to stay short." },
+   know: "Each update is a normal SMS, so a very short interval uses up your text allowance faster." },
 
- { g: "track", t: "Journey", wide: true,
-   what: "Tell SafeOne where you are going and how long it should take. If you don't confirm you arrived, your contacts are alerted.",
+ { id: "journey", g: "track", icon: "route", wide: true, t: "Journey",
+   what: "Say where you are going and how long it should take. If you do not confirm that you arrived, your contacts are alerted.",
+   when: "<b>Use it:</b> for a long drive, a train or a flight, when you want someone to know if you do not arrive.",
+   badges: [["Works without internet", "ok"], ["Runs with the app closed", "ok"]],
    steps: [
-    ["y", "Open Live tracking, then Journey. Enter the destination, the time you expect to take, and how often contacts should get your location. Example: 9 hours, every 30 minutes."],
-    ["y", "Optional, \"Pause updates for a while\": no texts for a stretch (for example the first 5 hours, or from hour 1 to hour 6). Updates start again by themselves."],
-    ["y", "Choose what should happen if you don't arrive: share photos, and call your priority contact. These two switches belong to this journey only and start from your Settings."],
+    ["y", "Open Live tracking, then Journey. Enter the destination, how long you expect to take, and how often contacts get your location. Example: 9 hours, every 30 minutes."],
+    ["y", "Optional, \"Pause updates for a while\": no texts for a stretch, such as the first 5 hours. Updates start again by themselves."],
+    ["y", "Choose what should happen if you do not arrive: share photos, and call your priority contact. These two switches belong to this journey only."],
     ["y", "Tap Start journey."],
-    ["c", "Contacts get \"I'm on my way to ...\", then your location at each update. During a pause they get nothing."],
-    ["y", "On the trip you can tap Pause updates, Resume updates now, or add 30 minutes or 1 hour."],
+    ["c", "Contacts get \"I'm on my way\", then your location at each update. During a pause they get nothing."],
+    ["y", "On the trip you can pause or resume updates, or add 30 minutes or 1 hour."],
     ["y", "When you get there, tap \"I arrived\". Your contacts are told and everything stops."],
-    ["s", "If the arrival time passes without it: contacts get an alert with your location, then photos and a call if you chose them. Location updates carry on until you tap \"I arrived\"."]
+    ["s", "If the arrival time passes first, contacts get an alert with your location, then photos and a call if you chose them. Updates continue until you tap \"I arrived\"."]
    ],
-   say: "Set a trip like \"home in 9 hours\". If you don't tap arrived by then, your people are alerted, with photos and a call if you chose them.",
-   know: "<b>The arrival alert never pauses.</b> A pause only quiets routine updates, and it must end before the arrival time. The first journey text waits until the pause ends." },
+   sms: [{ cap: "At the start:", text: "I'm on my way to Home. I'll text when I get there. I'm here now: " + LINK, small: PLAY },
+         { cap: "Each update:", text: "On my way to Home. Here: " + LINK, small: PLAY },
+         { cap: "If you do not arrive in time:", text: "I should have reached Home by now but haven't checked in. I may need help, please call me. Last location: " + LINK, small: AUTO }],
+   say: "Set a trip like \"home in 9 hours\". If you do not tap arrived by then, your people are alerted, with photos and a call if you chose them.",
+   know: "<b>The arrival alert never pauses.</b> A pause only quiets the routine updates, and it must end before your arrival time." },
 
- { g: "track", t: "Safety timer (check-in)",
-   what: "A one-off countdown. Beat it by tapping \"I'm safe\", or SafeOne alerts your contacts for you.",
+ { id: "safety-timer", g: "track", icon: "clock", t: "Safety timer (check-in)",
+   what: "A one-time countdown. Beat it by tapping \"I'm safe\", or SafeOne alerts your contacts for you.",
+   when: "<b>Use it:</b> for a walk home, a first date or a taxi ride.",
+   badges: [["Works without internet", "ok"], ["Runs with the app closed", "ok"]],
    steps: [
-    ["y", "Open Check-in, then Safety timer. Set how long you need, for example 45 minutes to walk home."],
-    ["y", "Tap start. The home screen shows the timer is running."],
-    ["a", "It runs as a phone alarm, so it still fires with the app closed or the phone locked."],
+    ["y", "Open Check-in, then Safety timer. Set how long you need, for example 45 minutes."],
+    ["y", "Tap start. The home screen shows that the timer is running."],
     ["y", "Get home and tap \"I'm safe\" in time. Nothing is sent."],
-    ["s", "If time runs out: contacts get an alert with your location. Once a contact has the text, your priority contact is called on speaker. Photos are taken first if \"Photos with SOS\" is on."]
+    ["s", "If the time runs out: contacts get an alert with your location. Once a contact has the text, your priority contact is called on speaker. Photos come first if that switch is on."]
    ],
-   say: "Set a timer for your walk home. If you don't check in, SafeOne tells your people and calls one of them.",
-   know: "<b>Call if a timer runs out</b> is on by default and can be switched off in Settings. The text always goes before the call." },
+   sms: [{ cap: "If you do not check in:", text: "I set a safety timer and didn't check in on time. I may need help, please call me. Last location: " + LINK, small: AUTO }],
+   say: "Set a timer for your walk home. If you do not check in, SafeOne tells your people and calls one of them.",
+   know: "<b>\"Call if a timer runs out\"</b> is on by default and can be switched off in Settings. The text always goes before the call." },
 
- { g: "track", t: "Routines",
-   what: "Like Focus modes: set up your regular day once and SafeOne starts the trip-home timer for you.",
+ { id: "routines", g: "track", icon: "calendar", t: "Routines",
+   what: "Like Focus modes on a phone. Set up your regular day once, and SafeOne starts the trip-home timer for you.",
+   when: "<b>Use it:</b> for a daily commute, college, a gym or a night shift.",
+   badges: [["Set up once", ""], ["Runs by itself", "ok"]],
    steps: [
-    ["y", "Open Check-in, then Routines. Start from Office, College, Night shift, Gym or Tuition, or make your own. Set days, hours, destination, time to get there, who to alert, and the photos and call choices."],
-    ["a", "When your hours end, the trip timer starts by itself and a notification appears with an \"I'm home\" button. You can also tap Start now to begin it by hand."],
-    ["y", "Optional: tap \"Tell contacts\" in the notification. It opens Messages with an \"I've left\" text; you press Send."],
+    ["y", "Open Check-in, then Routines. Start from Office, College, Night shift, Gym or Tuition, or make your own. Set the days, hours, destination, time to get there, who to alert, and the photo and call choices."],
+    ["a", "When your hours end, the trip timer starts by itself and a notification appears with an \"I'm home\" button. You can also tap Start now."],
+    ["y", "Optional: tap \"Tell contacts\" in the notification. It opens Messages with an \"I've left\" text and you press Send."],
     ["y", "Tap \"I'm home\" when you get there."],
-    ["s", "If you don't in time: your chosen contacts get an alert with your location, plus photos and a call if this routine says so."]
+    ["s", "If you do not in time: your chosen contacts get an alert with your location, plus photos and a call if this routine says so."]
    ],
+   sms: [{ cap: "If you do not get home in time:", text: "I left Office at 7:00 PM and should have reached home by 8:00 PM, but I haven't checked in. I may need help, please call me. Last location: " + LINK, small: AUTO }],
    say: "Set it once for your commute. Every day your people are covered without you remembering to start anything.",
-   know: "The \"I've left\" text is never sent automatically. You always send it yourself." },
+   know: "<b>The \"I've left\" text is never sent automatically.</b> You always send it yourself." },
 
- { g: "track", t: "I'm safe",
-   what: "The button that ends any alert or timer and lets your contacts relax.",
+ { id: "im-safe", g: "track", icon: "check", t: "I'm safe",
+   what: "The button that ends any alert or timer, so your contacts can relax.",
+   when: "<b>Use it:</b> as soon as you are okay again.",
+   badges: [["No setup", ""]],
    steps: [
     ["y", "Tap I'm safe on the home screen."],
     ["a", "Running timers stop. Live location after an SOS stops."],
-    ["c", "Contacts get a text saying you are safe."],
-    ["a", "Once you say you are safe, no call is made for an alert from before that moment."]
+    ["c", "Contacts get a text that you are safe."],
+    ["a", "No call is made for any alert from before you tapped it."]
    ],
+   sms: [{ cap: "A contact receives:", text: "I'm safe now, no need to worry." }],
    say: "One tap and everyone who was worried knows you are fine.",
-   know: "If you have no signal, that text is kept and sent by itself when signal returns." },
+   know: "If you have no signal, that text is kept and sent by itself when the signal returns." },
 
- { g: "info", t: "Medical ID and QR card",
-   what: "Your critical medical facts, and a QR code anyone can scan to read them, even without SafeOne installed.",
+ { id: "medical-id", g: "info", icon: "heart", t: "Medical ID and QR card",
+   what: "Your critical medical facts, and a QR code anyone can scan to read them. They do not need SafeOne.",
+   when: "<b>Use it:</b> so a paramedic or a stranger can help you in a medical emergency.",
+   badges: [["Works without internet", "ok"], ["No app needed to scan", "ok"]],
    steps: [
     ["y", "Open Emergency profile. Fill in your name, blood group, allergies, conditions, medicines and who to call."],
-    ["y", "Switch to the QR tab. SafeOne shows a QR code of the same information."],
-    ["c", "A paramedic or a stranger scans it with their normal phone camera and sees the text."]
+    ["y", "Switch to the QR tab. SafeOne shows a QR code with the same information."],
+    ["c", "A paramedic or a stranger scans it with their normal phone camera and reads the text."]
    ],
    say: "A paramedic can read your blood group and allergies by scanning one code, with no app needed.",
-   know: "The code is plain text, so any camera reads it. It is also stored encrypted on your phone." },
+   know: "The code is plain text, so any camera can read it. Your details are also stored encrypted on your phone." },
 
- { g: "info", t: "Records and Evidence",
+ { id: "records", g: "info", icon: "list", t: "Records and Evidence",
    what: "A private diary of what SafeOne did, and the files it recorded.",
+   when: "<b>Use it:</b> to check what was sent and when, or to review a recording.",
+   badges: [["Stays on your phone", "ok"], ["Encrypted", "ok"]],
    steps: [
-    ["a", "Every real safety action is added to Records: SOS sent, alerts, check-ins, photos taken, calls placed."],
-    ["a", "On a failure it says why, for example the exact reason Android gave when a text could not go."],
-    ["y", "Open Records to read the timeline. The Evidence tab holds the recordings."],
-    ["a", "Both are encrypted on the phone."]
+    ["a", "Every real safety action is added to Records: SOS sent, alerts, check-ins, photos taken and calls placed."],
+    ["a", "If something failed, it says why, for example the exact reason Android gave when a text could not go."],
+    ["y", "Open Records to read the timeline. The Evidence tab holds your recordings."]
    ],
    say: "If you ever wonder what happened, the app wrote it down with the time and the reason.",
-   know: "Nothing here is uploaded. Records stay on your phone unless you sign in for backup (see below)." },
+   know: "Records are not uploaded. They stay on your phone unless you sign in to back up your settings." },
 
- { g: "info", t: "Safety tips and What to do",
+ { id: "tips", g: "info", icon: "book", t: "Safety tips and What to do",
    what: "Offline guides for staying safe and for first aid, written to be read quickly.",
+   when: "<b>Use it:</b> to learn before you need it, or to follow steps in a hurry.",
+   badges: [["Works without internet", "ok"]],
    steps: [
     ["y", "Open Safety tips for everyday advice and first-aid basics."],
-    ["y", "Switch to the What to do tab, pick your situation and read the step-by-step guidance."],
-    ["y", "For danger to life, call 112 first."]
+    ["y", "Switch to the \"What to do\" tab, pick your situation and follow the step-by-step guide."],
+    ["y", "If a life is in danger, call 112 first."]
    ],
    say: "A built-in guide that works with no signal at all.",
-   know: "All text is inside the app, so it works offline." },
+   know: "All the text is inside the app, so it works offline." },
 
- { g: "extra", t: "No signal? The alert waits",
-   what: "If a text can't go out, SafeOne keeps it and sends it when it can, instead of losing it.",
+ { id: "no-signal", g: "extra", icon: "signal", t: "No signal? The alert waits",
+   what: "If a text cannot go out, SafeOne keeps it and sends it as soon as it can, instead of losing it.",
+   when: "<b>It happens:</b> by itself, in a lift, a tunnel or a dead zone.",
+   badges: [["Automatic", "ok"]],
    steps: [
     ["a", "If the phone has no service, the alert text is kept on the phone."],
-    ["a", "The home screen says why, in the phone's own words, for example \"your phone said no mobile service\"."],
+    ["a", "The home screen explains why, in the phone's own words."],
     ["y", "At any time, tap \"Send in Messages\" to send it by hand."],
     ["a", "When signal returns, SafeOne sends it by itself and adds a note to Records. If a call was chosen, it follows."]
    ],
-   say: "If you're in a dead zone, the alert isn't lost. It goes the moment you have signal.",
-   know: "SafeOne waits during no signal so it does not burn Android's text allowance on tries that cannot work." },
+   say: "In a dead zone the alert is not lost. It goes the moment you have signal.",
+   know: "While there is no signal SafeOne does not keep retrying, so it does not use up Android's text allowance on tries that cannot work." },
 
- { g: "extra", t: "Text my location before the phone switches off",
+ { id: "shutdown", g: "extra", icon: "power", t: "Text my location before the phone switches off",
    what: "A last message if the battery dies or the phone shuts down.",
+   when: "<b>Use it:</b> if your battery is often low when you travel.",
+   badges: [["Turn on in Settings", ""]],
    steps: [
     ["y", "Turn on \"Text my location before my phone switches off\" in Settings."],
     ["s", "When the phone is switching off or restarting, SafeOne sends your last known location to your contacts."]
    ],
-   say: "Even if your battery goes, your people get one last location.",
+   say: "Even if your battery dies, your people get one last location.",
    know: "A forced power-off or a pulled battery sends nothing." },
 
- { g: "extra", t: "PIN, fingerprint and privacy",
+ { id: "privacy", g: "extra", icon: "lock", t: "PIN, fingerprint and privacy",
    what: "SafeOne locks itself and keeps your data private.",
+   when: "<b>It happens:</b> all the time, after you set a PIN.",
+   badges: [["Encrypted", "ok"]],
    steps: [
-    ["y", "Set an app PIN. Optional: unlock with fingerprint or face."],
-    ["a", "The app locks whenever you leave it. Wrong PINs add an escalating delay, which survives closing the app."],
+    ["y", "Set an app PIN. Optional: unlock with your fingerprint or face."],
+    ["a", "The app locks whenever you leave it. Wrong PINs add a growing delay, even after you close the app."],
     ["a", "Screenshots and screen recording are blocked by default. You can allow them in Settings after a warning."],
-    ["a", "No location is stored off the phone. SOS photo links are deleted after 7 days."]
+    ["a", "No location is stored off your phone. SOS photo links are deleted after 7 days."]
    ],
    say: "Your contacts, records and medical info are behind a PIN and encrypted.",
-   know: "Privacy Policy and Terms are linked inside the app." },
+   know: "The Privacy Policy and Terms are linked inside the app." },
 
- { g: "extra", t: "Google sign-in backup",
+ { id: "sync", g: "extra", icon: "cloud", t: "Google sign-in backup",
    what: "Optional. Keep your contacts, routines and settings if you change phones.",
+   when: "<b>Use it:</b> if you might switch phones.",
+   badges: [["Optional", ""], ["Needs internet", "warn"]],
    steps: [
     ["y", "Open Settings and sign in with Google."],
-    ["a", "Contacts, routines, saved trips and settings sync to your account."],
+    ["a", "Your contacts, routines, saved trips and settings sync to your account."],
     ["y", "On a new phone, sign in again to get them back."]
    ],
    say: "Switch phones without setting everything up again.",
-   know: "The safety features all work without signing in." },
+   know: "All the safety features work without signing in." },
 
- { g: "extra", t: "Check my phone",
+ { id: "check-phone", g: "extra", icon: "check", t: "Check my phone",
    what: "A self-test, so you find out something is blocked now, not during an emergency.",
+   when: "<b>Use it:</b> once after setup, and after changing phones.",
+   badges: [["Set up once", ""]],
    steps: [
     ["y", "Open Settings, then Check my phone."],
     ["a", "SafeOne checks that it can send texts, take photos and call, and lists anything missing."],
-    ["a", "It can send a test text with a delivery report and test the timer-end photos."],
+    ["a", "It can send a test text with a delivery report and test the photos taken when a timer ends."],
     ["y", "Fix anything it flags, using the buttons beside each line."]
    ],
    say: "A quick test that shows whether your phone will really send the alert.",
    know: "Some phone brands (Xiaomi, Samsung, Vivo) stop background apps, so this check is worth running once." }
 ];
 
-var main = document.getElementById("main");
-var filters = document.getElementById("filters");
 var TAG = { y: ["you", "You"], a: ["app", "SafeOne"], c: ["contact", "Contact"], s: ["sos", "Alert"] };
+var main = document.getElementById("main");
+var chips = document.getElementById("chips");
+var countEl = document.getElementById("count");
+var q = document.getElementById("q");
+var byId = {};
+FEATURES.forEach(function (f) { byId[f.id] = f; });
 
-function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 
 function card(f) {
   var steps = f.steps.map(function (s, i) {
     var k = TAG[s[0]];
     return '<li class="' + k[0] + '"><span class="n">' + (i + 1) + '</span><div class="step"><span class="tag ' + k[0] + '">' + k[1] + '</span><p>' + esc(s[1]) + '</p></div></li>';
   }).join("");
-  return '<article class="card' + (f.wide ? " wide" : "") + '">' +
-    '<div><h3>' + esc(f.t) + '</h3><p class="what">' + esc(f.what) + '</p></div>' +
-    '<ol class="flow">' + steps + '</ol>' +
-    '<div class="say"><div><span class="say-label">Say it like this</span><q>' + esc(f.say) + '</q></div>' +
-    '<button class="copy" type="button" data-text="' + esc(f.say).replace(/"/g, "&quot;") + '">Copy</button></div>' +
-    (f.know ? '<div class="know">' + f.know + '</div>' : "") +
+  var badges = f.badges.map(function (b) { return '<span class="badge ' + b[1] + '">' + esc(b[0]) + '</span>'; }).join("");
+  var sms = f.sms ? '<div><p class="label">What your contact gets</p><div class="sms">' + f.sms.map(function (m) {
+    return '<div><div class="bubble-cap">' + esc(m.cap) + '</div><div class="bubble">' + esc(m.text) + (m.small ? '<small>' + esc(m.small) + '</small>' : '') + '</div></div>';
+  }).join("") + '</div></div>' : "";
+  return '<article class="card' + (f.wide ? " wide" : "") + '" id="' + f.id + '" data-id="' + f.id + '" data-text="' + esc((f.t + " " + f.what + " " + f.when + " " + f.steps.map(function (s) { return s[1]; }).join(" ")).toLowerCase()) + '">' +
+    '<div class="card-head"><span class="ico ' + (f.ico || "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[f.icon] + '</svg></span>' +
+    '<div><h3>' + esc(f.t) + '</h3><p class="what">' + esc(f.what) + '</p><div class="badges">' + badges + '</div></div></div>' +
+    '<div class="when">' + f.when + '</div>' +
+    '<div><p class="label">How it works</p><ol class="flow">' + steps + '</ol></div>' +
+    sms +
+    '<div class="say"><div><span class="say-label">Say it like this</span><q>' + esc(f.say) + '</q></div><button class="mini copy" type="button" data-copy="' + esc(f.say) + '">Copy</button></div>' +
+    '<div class="know"><div>' + f.know + '</div><button class="mini link" type="button" data-id="' + f.id + '">Copy link</button></div>' +
     '</article>';
 }
 
-function render(active) {
-  main.innerHTML = GROUPS.filter(function (g) { return active === "all" || active === g.id; }).map(function (g) {
+function build() {
+  main.innerHTML = GROUPS.map(function (g) {
     var items = FEATURES.filter(function (f) { return f.g === g.id; });
-    return '<section><h2 class="group-title">' + g.name + '</h2><p class="group-sub">' + g.sub + '</p><div class="grid">' + items.map(card).join("") + '</div></section>';
+    return '<section class="group" id="g-' + g.id + '"><h2 class="group-title">' + g.name + '</h2><p class="group-sub">' + g.sub + '</p><div class="grid">' + items.map(card).join("") + '</div></section>';
+  }).join("") + '<p class="empty" id="empty" hidden>No feature matches that. Try a simpler word like "call", "timer" or "photos".</p>';
+  chips.innerHTML = GROUPS.map(function (g) { return '<a class="chip" href="#g-' + g.id + '">' + g.name + '</a>'; }).join("");
+  document.getElementById("situations").innerHTML = SITUATIONS.map(function (s) {
+    return '<div class="sit"><strong>' + esc(s.t) + '</strong><div class="go">' + s.go.map(function (id) {
+      return '<a href="#' + id + '" data-jump="' + id + '">' + esc(byId[id].t.replace(/ \(.*\)/, "")) + '</a>';
+    }).join("") + '</div></div>';
   }).join("");
+  filter();
 }
 
-function buildFilters() {
-  var all = [{ id: "all", name: "All (" + FEATURES.length + ")" }].concat(GROUPS);
-  filters.innerHTML = all.map(function (g) {
-    return '<button class="chip" type="button" data-g="' + g.id + '" aria-pressed="' + (g.id === "all") + '">' + g.name + '</button>';
-  }).join("");
+function filter() {
+  var term = q.value.trim().toLowerCase();
+  var shown = 0;
+  document.querySelectorAll(".card").forEach(function (c) {
+    var ok = !term || c.getAttribute("data-text").indexOf(term) !== -1;
+    c.hidden = !ok;
+    if (ok) shown++;
+  });
+  document.querySelectorAll(".group").forEach(function (g) { g.hidden = !g.querySelector(".card:not([hidden])"); });
+  document.getElementById("empty").hidden = shown !== 0;
+  countEl.textContent = term ? shown + " of " + FEATURES.length + " features" : FEATURES.length + " features";
 }
+q.addEventListener("input", filter);
 
-filters.addEventListener("click", function (e) {
-  var b = e.target.closest(".chip");
-  if (!b) return;
-  filters.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); });
-  render(b.getAttribute("data-g"));
+function jump(id) {
+  if (q.value) { q.value = ""; filter(); }
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ block: "start" });
+  el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit");
+}
+document.addEventListener("click", function (e) {
+  var j = e.target.closest("[data-jump]");
+  if (j) { e.preventDefault(); history.replaceState(null, "", "#" + j.getAttribute("data-jump")); jump(j.getAttribute("data-jump")); return; }
+  var c = e.target.closest(".copy");
+  if (c) { copy(c.getAttribute("data-copy"), c, "Copy"); return; }
+  var l = e.target.closest(".link");
+  if (l) { copy(location.href.split("#")[0] + "#" + l.getAttribute("data-id"), l, "Copy link"); }
 });
 
-main.addEventListener("click", function (e) {
-  var b = e.target.closest(".copy");
-  if (!b) return;
-  var text = b.getAttribute("data-text");
-  var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1400); };
-  try {
-    navigator.clipboard.writeText(text).then(done, function () { select(b); });
-  } catch (err) { select(b); }
-});
-
-function select(b) {
-  var q = b.parentNode.querySelector("q");
-  var r = document.createRange(); r.selectNodeContents(q);
-  var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+function copy(text, btn, label) {
+  var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = label; }, 1400); };
+  try { navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copy this:", text); }); }
+  catch (err) { window.prompt("Copy this:", text); }
 }
 
-buildFilters();
-render("all");
+document.getElementById("share").addEventListener("click", function () {
+  var b = this, url = location.href.split("#")[0];
+  if (navigator.share) { navigator.share({ title: "SafeOne: what every feature does", url: url }).catch(function () {}); }
+  else { copy(url, b, "Share this page"); }
+});
+
+build();
+if (location.hash.length > 1) setTimeout(function () { jump(decodeURIComponent(location.hash.slice(1))); }, 80);
 </script>
 </body>
 </html>
