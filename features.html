@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeOne User Flows</title>
+<meta name="description" content="Step-by-step flows for every SafeOne feature: SOS, Journey, timers, fake call and more.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+<style>
+/* Layout: a tool-like guide. Sticky group filter on top, one card per feature,
+   each card = plain one-liner, a step flow tagged by who acts, a line to say aloud. */
+:root {
+  --bg: #f6f4fb;
+  --surface: #ffffff;
+  --ink: #1c1633;
+  --muted: #5d5878;
+  --line: #e2ddf0;
+  --accent: #5b21b6;
+  --accent-soft: #ece4fb;
+  --sos: #c9281c;
+  --sos-soft: #fde8e6;
+  --app: #0f6e66;
+  --app-soft: #dff3f0;
+  --contact: #8a5a00;
+  --contact-soft: #fbefd2;
+  --you: #5b21b6;
+  --you-soft: #ece4fb;
+  --font-display: "Sora", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #130f22; --surface: #1c1730; --ink: #f1edff; --muted: #b0aacb; --line: #342d52;
+    --accent: #b99cf5; --accent-soft: #2e2551; --sos: #ff8a80; --sos-soft: #3d1c22;
+    --app: #6fd4c8; --app-soft: #17332f; --contact: #f2c46d; --contact-soft: #38300f;
+    --you: #b99cf5; --you-soft: #2e2551; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #130f22; --surface: #1c1730; --ink: #f1edff; --muted: #b0aacb; --line: #342d52;
+  --accent: #b99cf5; --accent-soft: #2e2551; --sos: #ff8a80; --sos-soft: #3d1c22;
+  --app: #6fd4c8; --app-soft: #17332f; --contact: #f2c46d; --contact-soft: #38300f;
+  --you: #b99cf5; --you-soft: #2e2551; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 8px 48px;
+}
+.wrap { max-width: 920px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+header { padding: 28px 0 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin-top: 6px; }
+.lede { color: var(--muted); max-width: 62ch; margin: 12px 0 0; font-size: 16px; }
+
+.pitch { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.pitch h2 { font-size: 17px; }
+.pitch p { margin: 0; max-width: 68ch; }
+.rule-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.rule { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 18px; font-size: 13px; color: var(--muted); align-items: center; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; }
+.tag.you { background: var(--you-soft); color: var(--you); }
+.tag.app { background: var(--app-soft); color: var(--app); }
+.tag.contact { background: var(--contact-soft); color: var(--contact); }
+.tag.sos { background: var(--sos-soft); color: var(--sos); }
+
+nav.filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 12px 0; margin-top: 14px; display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.chip { font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.group-title { margin: 34px 0 4px; font-size: 22px; }
+.group-sub { margin: 0 0 14px; color: var(--muted); }
+.grid { display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.card h3 { font-size: 18px; }
+.card .what { margin: 4px 0 0; color: var(--muted); max-width: 66ch; }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.flow li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; position: relative; padding-bottom: 14px; min-width: 0; }
+.flow li:last-child { padding-bottom: 0; }
+.flow li::before { content: ""; position: absolute; left: 12px; top: 26px; bottom: 0; width: 2px; background: var(--line); }
+.flow li:last-child::before { display: none; }
+.n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--you-soft); color: var(--you); }
+.flow li.app .n { background: var(--app-soft); color: var(--app); }
+.flow li.contact .n { background: var(--contact-soft); color: var(--contact); }
+.flow li.sos .n { background: var(--sos-soft); color: var(--sos); }
+.step { min-width: 0; }
+.step p { margin: 3px 0 0; overflow-wrap: anywhere; }
+.say { background: var(--accent-soft); border-radius: 10px; padding: 11px 14px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.say q { quotes: none; font-style: normal; color: var(--ink); }
+.say-label { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+.copy { font: inherit; font-size: 12px; font-weight: 600; flex: none; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 7px; padding: 4px 10px; cursor: pointer; }
+.know { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+.know b { color: var(--ink); font-weight: 600; }
+
+.demo { margin-top: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.demo h2 { font-size: 20px; }
+.demo ol { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
+footer { margin-top: 28px; color: var(--muted); font-size: 13px; max-width: 70ch; }
+[hidden] { display: none !important; }
+@media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } .card.wide { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: no-preference) { .chip { transition: background .15s, color .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">SafeOne for Android · version 1.6.2</div>
+  <h1>How every SafeOne feature works</h1>
+  <p class="lede">A walk-through for explaining the app to friends. Each feature shows what you do, what SafeOne does by itself and what your contact receives, followed by a line you can say out loud.</p>
+
+  <section class="pitch" aria-label="The app in one minute">
+    <h2>The app in 30 seconds</h2>
+    <p>SafeOne is a personal-safety app made for India. Press SOS and every emergency contact you saved gets a text with your location. The text is sent straight from your phone's SIM, so it needs mobile signal but no internet and no server. Around that button are tools for the moments before and after: hands-free triggers, timers that raise the alarm if you don't check in, a fake call, a siren, recording and helplines.</p>
+    <div class="rule-row" aria-label="Things that are always true">
+      <span class="rule">The SOS text always goes first</span>
+      <span class="rule">Works without internet</span>
+      <span class="rule">Calls only if you switched them on</span>
+      <span class="rule">The SOS is free to use</span>
+      <span class="rule">Records are encrypted on your phone</span>
+    </div>
+  </section>
+
+  <div class="legend" aria-label="How to read the steps">
+    <span><span class="tag you">You</span> something you tap or set</span>
+    <span><span class="tag app">SafeOne</span> happens by itself</span>
+    <span><span class="tag contact">Contact</span> what your person receives</span>
+    <span><span class="tag sos">Alert</span> the emergency moment</span>
+  </div>
+</header>
+
+<nav class="filters" id="filters" aria-label="Filter by group"></nav>
+<main id="main"></main>
+
+<section class="demo" id="demo">
+  <h2>A 5-minute demo for friends</h2>
+  <ol>
+    <li>Open Contacts, add a friend's number, and show that changing contacts asks for a separate PIN.</li>
+    <li>Press Fake call, set it for 10 seconds, and let it ring while you keep talking.</li>
+    <li>Start a Journey to a nearby place with a 2-minute timer. Show the text your friend gets, then tap "I arrived".</li>
+    <li>Open Settings and show the three switches under SOS: Photos with SOS, Call after SOS, and Call if a timer runs out.</li>
+    <li>Open the Medical ID QR card and let a friend scan it with their normal camera.</li>
+  </ol>
+</section>
+
+<footer>
+  <a href="https://play.google.com/store/apps/details?id=com.safeone.app" style="color:var(--accent);font-weight:600">Get SafeOne on Google Play</a><br><br>
+  Written from the SafeOne code, not from memory. Texts reach contacts only when the phone has mobile signal. SafeOne is not an emergency service; in danger, call 112.
+</footer>
+</div>
+
+<script>
+/* who: y = you, a = SafeOne, c = contact, s = alert moment */
+var GROUPS = [
+  { id: "start", name: "Get started", sub: "Do these once, so nothing slows you down later." },
+  { id: "help", name: "In an emergency", sub: "What to reach for when something is wrong right now." },
+  { id: "track", name: "On the move", sub: "Timers and sharing for a trip, a commute or a late shift." },
+  { id: "info", name: "People and records", sub: "Who gets alerted, and what is kept." },
+  { id: "extra", name: "Behind the scenes", sub: "Things that quietly make the rest work." }
+];
+
+var FEATURES = [
+ { g: "start", t: "Setting up the app",
+   what: "A few minutes of setup, mostly permissions, so the SOS works on the day without asking you anything.",
+   steps: [
+    ["y", "Open SafeOne, tick the Terms and Privacy box and create a 6-digit PIN."],
+    ["y", "Add at least one emergency contact."],
+    ["a", "The home screen shows a card called \"Get SOS ready\" listing what to allow: sending texts, location, calls, camera."],
+    ["y", "Tap Allow on each row. This is the only time it asks; during an SOS it never stops to ask."],
+    ["y", "Optional: open Settings, \"Check my phone\", to run a real test of texts and photos."]
+   ],
+   say: "Set it up once. After that, one tap sends your location to everyone you trust.",
+   know: "Install it from Google Play. An app copied from WhatsApp or Files is treated by Android as restricted and cannot send the texts by itself." },
+
+ { g: "start", t: "Emergency contacts",
+   what: "The people who get your alerts. Changing them is protected by its own PIN, so nobody can quietly swap them out.",
+   steps: [
+    ["y", "Open Contacts and tap add. Pick someone from your phone or type a number."],
+    ["a", "The first time, SafeOne asks you to create a separate Contacts PIN. Its keypad shuffles its keys on every try."],
+    ["y", "Optional: mark one contact with a star as the priority contact."],
+    ["a", "That starred person is the one called if you choose a call (otherwise the first contact is called)."],
+    ["y", "The Quick tab lists the same people with Call and SMS buttons for everyday use."]
+   ],
+   say: "Your contacts sit behind a second PIN, so someone holding your phone can't remove the people who would help.",
+   know: "<b>Calls are never automatic by default.</b> They happen only after a timer runs out, or after an SOS if you turned that on." },
+
+ { g: "help", t: "SOS button", wide: true,
+   what: "The main feature. One tap texts your location to every contact. What follows the text is your choice, made once in Settings.",
+   steps: [
+    ["y", "Tap the big red SOS button. Optional: if you set an SOS countdown, you have a few seconds to cancel an accidental press."],
+    ["a", "SafeOne gets your location and builds a text: your message, a map link to where you are and the SafeOne link."],
+    ["s", "The text is sent straight from your SIM to every contact, one by one. If it fails it is tried again, on your other SIM too."],
+    ["c", "Each contact gets the text with a map link they can tap."],
+    ["a", "Only if you switched them on in Settings: photos from both cameras are taken and sent as a link, then your priority contact is called on speaker. The texts always go before either."],
+    ["a", "Your location keeps being sent every couple of minutes until you tap \"I'm safe\"."]
+   ],
+   say: "Press once and everyone you chose knows where you are. No internet needed, it goes by normal text message.",
+   know: "<b>Under the button</b> a line reads \"SOS sends: location · photos · call\", showing exactly what your choices will do. Photos and call are off until you turn them on." },
+
+ { g: "help", t: "Silent SOS",
+   what: "The same alert with no sign that it happened. For when someone is watching you.",
+   steps: [
+    ["y", "Press and hold the SOS button instead of tapping it."],
+    ["a", "The phone does not vibrate or make a sound. It sends the text with your location."],
+    ["c", "Contacts get the same text as a normal SOS."],
+    ["a", "No camera, no call and no visible screen. Nothing shows that anything was sent."]
+   ],
+   say: "Hold the button instead of tapping and it alerts everyone without a single sound.",
+   know: "<b>A silent SOS never photographs or calls</b>, because both would give you away." },
+
+ { g: "help", t: "Hands-free SOS",
+   what: "Trigger the SOS without opening the app, even with the screen locked and the phone in a pocket.",
+   steps: [
+    ["y", "Turn on one or more triggers in Settings: shake the phone hard, press a volume key 3 times quickly, or press the power button 3 times."],
+    ["a", "A small always-on notification, \"Safety mode\", keeps the trigger working in the background."],
+    ["y", "Do the gesture when you need help."],
+    ["s", "SafeOne sends the same SOS text with your location, with no need to unlock or open anything."]
+   ],
+   say: "If you can't reach the screen, three presses of the volume button still call for help.",
+   know: "A bump or a drop does not trigger it: the shake has to be several hard shakes in a row." },
+
+ { g: "help", t: "Live location after an SOS",
+   what: "One text is not enough when you are moving, so the location keeps arriving until you say you are safe.",
+   steps: [
+    ["s", "After an SOS goes out, SafeOne starts a live-sharing session (this can be turned off in Settings)."],
+    ["a", "Every couple of minutes it texts your new location, worded to stay inside one SMS."],
+    ["c", "Contacts see \"I still need help\" with the latest map link."],
+    ["y", "Tap \"I'm safe\" on the home screen."],
+    ["c", "Contacts get a text saying you are safe, and the updates stop."]
+   ],
+   say: "It keeps telling your people where you are until you tell them you're okay.",
+   know: "Android allows about 30 texts per 30 minutes. SafeOne keeps 10 of them for alerts, so repeating updates can never block an SOS." },
+
+ { g: "help", t: "Siren, flashlight and SOS blink",
+   what: "Make noise and light to attract attention. All three are one tap away on the home screen.",
+   steps: [
+    ["y", "Tap Siren for a loud alarm, Flashlight for a steady torch, or SOS blink for the flashing SOS pattern."],
+    ["a", "It starts at once and keeps going until you tap the same tile again (the label changes to Stop)."]
+   ],
+   say: "A loud siren and flashing light, one tap each, no menus.",
+   know: "Police SOS (see below) combines the siren and the light in one button." },
+
+ { g: "help", t: "Police SOS",
+   what: "One screen that makes the phone loud and bright while you call the police.",
+   steps: [
+    ["y", "Open Helplines, then the Police tab."],
+    ["y", "Tap the large button to start Police SOS."],
+    ["a", "The siren and the flashing light start together."],
+    ["y", "Tap Call 112 (Police / Emergency) or tap Stop SOS to end it."]
+   ],
+   say: "It turns your phone into a siren and strobe while you call 112.",
+   know: "SafeOne is not an emergency service itself. 112 is the number for that." },
+
+ { g: "help", t: "Record evidence discreetly",
+   what: "Record audio, video or photos without lighting up the screen. Saved files are encrypted on the phone.",
+   steps: [
+    ["y", "Tap Record on the home screen and choose audio, video or photos."],
+    ["a", "SafeOne asks for the permissions it needs now, then opens a black, dimmed screen with no sound and no vibration."],
+    ["a", "It records in the background."],
+    ["y", "Tap the screen three times to stop. The file is saved."],
+    ["y", "Later, open Records, then Evidence, to play or review what was saved."]
+   ],
+   say: "It records quietly on a black screen, and the files are encrypted so only you can open them.",
+   know: "It is discreet, not secret: Android's own microphone or camera indicator and the service notification always stay visible." },
+
+ { g: "help", t: "Fake call",
+   what: "Get out of an uncomfortable situation with a believable incoming call that you control.",
+   steps: [
+    ["y", "Open Fake call. Pick a caller (for example Mom, Boss or Friend) and choose when it rings: now, or after a delay you set."],
+    ["a", "Optional: a one-time checklist helps the call ring even when the app is closed or the phone is locked."],
+    ["a", "The phone rings like a normal incoming call, with the ringtone you picked."],
+    ["y", "Accept it. An ongoing-call screen with a running timer appears."],
+    ["y", "Hang up whenever you want."]
+   ],
+   say: "Schedule a call from \"Mom\" to ring in a minute, and you have a natural reason to leave.",
+   know: "It is only a pretend call. No real call is made and nobody is contacted." },
+
+ { g: "help", t: "Helplines and India help",
+   what: "Emergency numbers and complaint portals, ready before you need them.",
+   steps: [
+    ["y", "Open Helplines. The Helplines tab shows numbers for the country your phone is in."],
+    ["y", "The India tab has national and local helplines. The Police tab has Police SOS."],
+    ["y", "Tap any number to call it. The Report and portals tile opens places to file a complaint online."]
+   ],
+   say: "Every important number is in one place, and you can call it with one tap.",
+   know: "Calling a number is your choice, every time. SafeOne never dials these for you." },
+
+ { g: "help", t: "Nearby help",
+   what: "Find the closest hospital, police station, pharmacy and similar places.",
+   steps: [
+    ["y", "Open Nearby help and pick a kind of place."],
+    ["a", "SafeOne opens Google Maps with a search around your current location."],
+    ["y", "Choose a result and start directions."]
+   ],
+   say: "One tap shows the nearest hospital or police station on the map.",
+   know: "<b>Needs internet</b> (it opens Google Maps). It does not claim a place is open or safe." },
+
+ { g: "track", t: "Share my location",
+   what: "Send your current spot to anyone, right now, with no timer.",
+   steps: [
+    ["y", "Tap Share location on the home screen."],
+    ["a", "SafeOne gets a fresh location and opens your phone's share sheet."],
+    ["y", "Pick WhatsApp, Messages or anyone you like."],
+    ["c", "They get a map link."]
+   ],
+   say: "One tap shares exactly where you are, in any app.",
+   know: "Unlike an SOS, this is a manual share. Nothing repeats and nothing goes to your contacts by itself." },
+
+ { g: "track", t: "Follow Me",
+   what: "Your contacts follow your trip on their phones. It runs until you stop it, with no deadline.",
+   steps: [
+    ["y", "Open Live tracking, then Follow Me. Choose how often to send your location (for example every 10 minutes)."],
+    ["y", "Tap start."],
+    ["c", "Contacts get a first text straight away: \"I'm sharing my location with you while I'm out\"."],
+    ["a", "SafeOne keeps texting your location at your interval, even with the app closed or the screen off."],
+    ["y", "Tap Stop sharing when you are done."]
+   ],
+   say: "Like sharing a live trip with family, but through plain text messages, so it works on any phone.",
+   know: "It needs mobile signal. Each update is a normal text, so it is worded to stay short." },
+
+ { g: "track", t: "Journey", wide: true,
+   what: "Tell SafeOne where you are going and how long it should take. If you don't confirm you arrived, your contacts are alerted.",
+   steps: [
+    ["y", "Open Live tracking, then Journey. Enter the destination, the time you expect to take, and how often contacts should get your location. Example: 9 hours, every 30 minutes."],
+    ["y", "Optional, \"Pause updates for a while\": no texts for a stretch (for example the first 5 hours, or from hour 1 to hour 6). Updates start again by themselves."],
+    ["y", "Choose what should happen if you don't arrive: share photos, and call your priority contact. These two switches belong to this journey only and start from your Settings."],
+    ["y", "Tap Start journey."],
+    ["c", "Contacts get \"I'm on my way to ...\", then your location at each update. During a pause they get nothing."],
+    ["y", "On the trip you can tap Pause updates, Resume updates now, or add 30 minutes or 1 hour."],
+    ["y", "When you get there, tap \"I arrived\". Your contacts are told and everything stops."],
+    ["s", "If the arrival time passes without it: contacts get an alert with your location, then photos and a call if you chose them. Location updates carry on until you tap \"I arrived\"."]
+   ],
+   say: "Set a trip like \"home in 9 hours\". If you don't tap arrived by then, your people are alerted, with photos and a call if you chose them.",
+   know: "<b>The arrival alert never pauses.</b> A pause only quiets routine updates, and it must end before the arrival time. The first journey text waits until the pause ends." },
+
+ { g: "track", t: "Safety timer (check-in)",
+   what: "A one-off countdown. Beat it by tapping \"I'm safe\", or SafeOne alerts your contacts for you.",
+   steps: [
+    ["y", "Open Check-in, then Safety timer. Set how long you need, for example 45 minutes to walk home."],
+    ["y", "Tap start. The home screen shows the timer is running."],
+    ["a", "It runs as a phone alarm, so it still fires with the app closed or the phone locked."],
+    ["y", "Get home and tap \"I'm safe\" in time. Nothing is sent."],
+    ["s", "If time runs out: contacts get an alert with your location. Once a contact has the text, your priority contact is called on speaker. Photos are taken first if \"Photos with SOS\" is on."]
+   ],
+   say: "Set a timer for your walk home. If you don't check in, SafeOne tells your people and calls one of them.",
+   know: "<b>Call if a timer runs out</b> is on by default and can be switched off in Settings. The text always goes before the call." },
+
+ { g: "track", t: "Routines",
+   what: "Like Focus modes: set up your regular day once and SafeOne starts the trip-home timer for you.",
+   steps: [
+    ["y", "Open Check-in, then Routines. Start from Office, College, Night shift, Gym or Tuition, or make your own. Set days, hours, destination, time to get there, who to alert, and the photos and call choices."],
+    ["a", "When your hours end, the trip timer starts by itself and a notification appears with an \"I'm home\" button. You can also tap Start now to begin it by hand."],
+    ["y", "Optional: tap \"Tell contacts\" in the notification. It opens Messages with an \"I've left\" text; you press Send."],
+    ["y", "Tap \"I'm home\" when you get there."],
+    ["s", "If you don't in time: your chosen contacts get an alert with your location, plus photos and a call if this routine says so."]
+   ],
+   say: "Set it once for your commute. Every day your people are covered without you remembering to start anything.",
+   know: "The \"I've left\" text is never sent automatically. You always send it yourself." },
+
+ { g: "track", t: "I'm safe",
+   what: "The button that ends any alert or timer and lets your contacts relax.",
+   steps: [
+    ["y", "Tap I'm safe on the home screen."],
+    ["a", "Running timers stop. Live location after an SOS stops."],
+    ["c", "Contacts get a text saying you are safe."],
+    ["a", "Once you say you are safe, no call is made for an alert from before that moment."]
+   ],
+   say: "One tap and everyone who was worried knows you are fine.",
+   know: "If you have no signal, that text is kept and sent by itself when signal returns." },
+
+ { g: "info", t: "Medical ID and QR card",
+   what: "Your critical medical facts, and a QR code anyone can scan to read them, even without SafeOne installed.",
+   steps: [
+    ["y", "Open Emergency profile. Fill in your name, blood group, allergies, conditions, medicines and who to call."],
+    ["y", "Switch to the QR tab. SafeOne shows a QR code of the same information."],
+    ["c", "A paramedic or a stranger scans it with their normal phone camera and sees the text."]
+   ],
+   say: "A paramedic can read your blood group and allergies by scanning one code, with no app needed.",
+   know: "The code is plain text, so any camera reads it. It is also stored encrypted on your phone." },
+
+ { g: "info", t: "Records and Evidence",
+   what: "A private diary of what SafeOne did, and the files it recorded.",
+   steps: [
+    ["a", "Every real safety action is added to Records: SOS sent, alerts, check-ins, photos taken, calls placed."],
+    ["a", "On a failure it says why, for example the exact reason Android gave when a text could not go."],
+    ["y", "Open Records to read the timeline. The Evidence tab holds the recordings."],
+    ["a", "Both are encrypted on the phone."]
+   ],
+   say: "If you ever wonder what happened, the app wrote it down with the time and the reason.",
+   know: "Nothing here is uploaded. Records stay on your phone unless you sign in for backup (see below)." },
+
+ { g: "info", t: "Safety tips and What to do",
+   what: "Offline guides for staying safe and for first aid, written to be read quickly.",
+   steps: [
+    ["y", "Open Safety tips for everyday advice and first-aid basics."],
+    ["y", "Switch to the What to do tab, pick your situation and read the step-by-step guidance."],
+    ["y", "For danger to life, call 112 first."]
+   ],
+   say: "A built-in guide that works with no signal at all.",
+   know: "All text is inside the app, so it works offline." },
+
+ { g: "extra", t: "No signal? The alert waits",
+   what: "If a text can't go out, SafeOne keeps it and sends it when it can, instead of losing it.",
+   steps: [
+    ["a", "If the phone has no service, the alert text is kept on the phone."],
+    ["a", "The home screen says why, in the phone's own words, for example \"your phone said no mobile service\"."],
+    ["y", "At any time, tap \"Send in Messages\" to send it by hand."],
+    ["a", "When signal returns, SafeOne sends it by itself and adds a note to Records. If a call was chosen, it follows."]
+   ],
+   say: "If you're in a dead zone, the alert isn't lost. It goes the moment you have signal.",
+   know: "SafeOne waits during no signal so it does not burn Android's text allowance on tries that cannot work." },
+
+ { g: "extra", t: "Text my location before the phone switches off",
+   what: "A last message if the battery dies or the phone shuts down.",
+   steps: [
+    ["y", "Turn on \"Text my location before my phone switches off\" in Settings."],
+    ["s", "When the phone is switching off or restarting, SafeOne sends your last known location to your contacts."]
+   ],
+   say: "Even if your battery goes, your people get one last location.",
+   know: "A forced power-off or a pulled battery sends nothing." },
+
+ { g: "extra", t: "PIN, fingerprint and privacy",
+   what: "SafeOne locks itself and keeps your data private.",
+   steps: [
+    ["y", "Set an app PIN. Optional: unlock with fingerprint or face."],
+    ["a", "The app locks whenever you leave it. Wrong PINs add an escalating delay, which survives closing the app."],
+    ["a", "Screenshots and screen recording are blocked by default. You can allow them in Settings after a warning."],
+    ["a", "No location is stored off the phone. SOS photo links are deleted after 7 days."]
+   ],
+   say: "Your contacts, records and medical info are behind a PIN and encrypted.",
+   know: "Privacy Policy and Terms are linked inside the app." },
+
+ { g: "extra", t: "Google sign-in backup",
+   what: "Optional. Keep your contacts, routines and settings if you change phones.",
+   steps: [
+    ["y", "Open Settings and sign in with Google."],
+    ["a", "Contacts, routines, saved trips and settings sync to your account."],
+    ["y", "On a new phone, sign in again to get them back."]
+   ],
+   say: "Switch phones without setting everything up again.",
+   know: "The safety features all work without signing in." },
+
+ { g: "extra", t: "Check my phone",
+   what: "A self-test, so you find out something is blocked now, not during an emergency.",
+   steps: [
+    ["y", "Open Settings, then Check my phone."],
+    ["a", "SafeOne checks that it can send texts, take photos and call, and lists anything missing."],
+    ["a", "It can send a test text with a delivery report and test the timer-end photos."],
+    ["y", "Fix anything it flags, using the buttons beside each line."]
+   ],
+   say: "A quick test that shows whether your phone will really send the alert.",
+   know: "Some phone brands (Xiaomi, Samsung, Vivo) stop background apps, so this check is worth running once." }
+];
+
+var main = document.getElementById("main");
+var filters = document.getElementById("filters");
+var TAG = { y: ["you", "You"], a: ["app", "SafeOne"], c: ["contact", "Contact"], s: ["sos", "Alert"] };
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function card(f) {
+  var steps = f.steps.map(function (s, i) {
+    var k = TAG[s[0]];
+    return '<li class="' + k[0] + '"><span class="n">' + (i + 1) + '</span><div class="step"><span class="tag ' + k[0] + '">' + k[1] + '</span><p>' + esc(s[1]) + '</p></div></li>';
+  }).join("");
+  return '<article class="card' + (f.wide ? " wide" : "") + '">' +
+    '<div><h3>' + esc(f.t) + '</h3><p class="what">' + esc(f.what) + '</p></div>' +
+    '<ol class="flow">' + steps + '</ol>' +
+    '<div class="say"><div><span class="say-label">Say it like this</span><q>' + esc(f.say) + '</q></div>' +
+    '<button class="copy" type="button" data-text="' + esc(f.say).replace(/"/g, "&quot;") + '">Copy</button></div>' +
+    (f.know ? '<div class="know">' + f.know + '</div>' : "") +
+    '</article>';
+}
+
+function render(active) {
+  main.innerHTML = GROUPS.filter(function (g) { return active === "all" || active === g.id; }).map(function (g) {
+    var items = FEATURES.filter(function (f) { return f.g === g.id; });
+    return '<section><h2 class="group-title">' + g.name + '</h2><p class="group-sub">' + g.sub + '</p><div class="grid">' + items.map(card).join("") + '</div></section>';
+  }).join("");
+}
+
+function buildFilters() {
+  var all = [{ id: "all", name: "All (" + FEATURES.length + ")" }].concat(GROUPS);
+  filters.innerHTML = all.map(function (g) {
+    return '<button class="chip" type="button" data-g="' + g.id + '" aria-pressed="' + (g.id === "all") + '">' + g.name + '</button>';
+  }).join("");
+}
+
+filters.addEventListener("click", function (e) {
+  var b = e.target.closest(".chip");
+  if (!b) return;
+  filters.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+  render(b.getAttribute("data-g"));
+});
+
+main.addEventListener("click", function (e) {
+  var b = e.target.closest(".copy");
+  if (!b) return;
+  var text = b.getAttribute("data-text");
+  var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1400); };
+  try {
+    navigator.clipboard.writeText(text).then(done, function () { select(b); });
+  } catch (err) { select(b); }
+});
+
+function select(b) {
+  var q = b.parentNode.querySelector("q");
+  var r = document.createRange(); r.selectNodeContents(q);
+  var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+
+buildFilters();
+render("all");
+</script>
+</body>
+</html>
